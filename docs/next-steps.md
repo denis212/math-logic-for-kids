@@ -10,12 +10,11 @@ All 8 core tasks from the bilingual math learning app specification were impleme
 |---|-------|--------|--------------|
 | 1 | Database Schema | ✅ | 8e7b53b - Drizzle schema with 10 tables, translation model |
 | 2 | Frontend i18n | ✅ | f43c211 - i18next, language switcher, selector |
-| 3 | API Layer | ✅ | 7f82bd1 - Language-aware endpoints with ?lang= param |
+| 3 | API Layer | ✅ | 7f82bd1 - Language-aware endpoints with fallback |
 | 4 | AI Provider | ✅ | 884d070 - OpenRouter with bilingual generation |
 | 5 | Template Engine | ✅ | 0712c8b - Language-aware question templates |
 | 6 | CMS Editor | ✅ | 290c0cb - Multilingual editor with auto-translate |
 | 7 | TTS System | ✅ | 8f9c348 - Bilingual narration with fallback |
-| 8 | Documentation | ✅ | Multiple commits |
 
 ### 🔧 Fixes Applied
 
@@ -23,107 +22,123 @@ All 8 core tasks from the bilingual math learning app specification were impleme
 2. **Language Selector Logic** — Only show on first visit (localStorage check)
 3. **Database Connection** — Configured Neon Postgres (free, recommended)
 4. **Environment Loading** — Added dotenv loading for .env.local in drizzle config and seed
-5. **App Metadata** — Updated to "Math Logic for Kids" with proper description
 
 ---
 
-## Next Day Priorities
+## Current Issue
+
+**After selecting a language, there's nothing happening except language toggle.**
+
+The issue is that we only have:
+1. A landing page with language selector
+2. A welcome screen with "Welcome back!" message
+
+**What's missing:** The actual student experience — topics, questions, answers.
+
+---
+
+## Day 2 Priorities (In Order)
 
 ### Priority 1: Database Setup
 
-The database is configured but migrations haven't been applied yet due to connection issues.
+Run migrations and seed the languages:
 
 ```bash
-# Run these commands in order:
-bun run db:migrate    # Apply schema migrations
-bun run db:seed      # Seed EN/ID languages
+bun run db:migrate
+bun run db:seed
 ```
 
-After successful migration, you should be able to run:
-```bash
-bun run dev
+### Priority 2: Student-Facing Pages
+
+Create pages that use the APIs and provide the actual learning experience.
+
+**2A. Topics List Page** (`src/app/(student)/topics/page.tsx`)
+```
+- GET /api/topics?lang=en (from localStorage)
+- Display topic cards in a grid
+- Each card shows title and description
+- Click to go to questions page
 ```
 
-### Priority 2: Frontend Pages
+**2B. Questions List Page** (`src/app/(student)/questions/page.tsx`)
+```
+- GET /api/questions?topicId=xxx&lang=en
+- Display questions with difficulty badges
+- Click to play a question
+- Back button to topics
+```
 
-Create the student-facing pages that consume the APIs:
+**2C. Question Play Page** (`src/app/(student)/questions/[id]/page.tsx`)
+```
+- GET /api/topics/:id?lang=en (for topic context)
+- GET /api/questions/:id?lang=en (for question text)
+- GET /api/steps?questionId=xxx&lang=en (for steps)
+- Display question + answer input
+- If wrong, show steps with narration
+- TTS audio player (play/pause)
+- Submit answer (POST /api/attempts)
+- Next question button
+```
 
-1. **Topics List Page** (`/topics` or `/student/topics`)
-   - GET `/api/topics?lang=en`
-   - Display topic cards with title/description
-   - Allow topic selection
+### Priority 3: Navigation & Routing
 
-2. **Question List Page** (`/student/questions`)
-   - GET `/api/questions?topicId=xxx&lang=en`
-   - Display questions with difficulty indicators
-   - Allow question selection
+Update `client-home.tsx` to show different content based on what user is doing:
 
-3. **Question Play Page** (`/student/questions/[id]`)
-   - GET `/api/questions/:id?lang=en` for question details
-   - GET `/api/steps?questionId=xxx&lang=en` for step-by-step explanation
-   - TTS audio player for narration
-   - Answer input and attempt submission (POST `/api/attempts`)
+```tsx
+- First visit: Language Selector
+- After selecting language: Welcome screen with topics link
+- On topics page: Question list
+- On question page: Play mode
+- In header: Always show Language Switcher
+```
 
-### Priority 3: Admin Enhancements
+### Priority 4: CMS Data Integration
 
-The CMS foundation exists but needs:
+Wire up the CMS forms to actually save to database:
 
-1. **API Integration** — Wire up CMS forms to actually save data:
-   - POST endpoint to create questions with translations
-   - PUT endpoint to edit questions
-   - DELETE endpoint to remove questions
+**3A. Create Question API** (`src/app/api/questions/[id]/route.ts`)
+```
+- POST: Create new question with all translations and steps
+- PUT: Update existing question
+- DELETE: Remove question
+```
 
-2. **Auto-Translate Integration** — Connect the button to AI API:
-   - When clicked, call `POST /api/ai/generate` with question text
-   - Populate Indonesian fields with AI response
-   - Allow admin review before saving
+**3B. Auto-Translate Connection**
+```
+- In CMS new question page, after user fills English:
+- Call POST /api/ai/generate with topic and English text
+- Parse AI response
+- Populate Indonesian fields automatically
+- Let user review before final save
+```
 
-3. **Real Data** — Replace mock questions with actual database queries
+### Priority 5: Testing
 
-### Priority 4: Testing
-
-- Test language switching (EN ↔ ID) works across all pages
-- Verify TTS audio fallback to English works
-- Test API with both languages
-- Validate AI-generated content quality
+- [ ] Test language switching on all pages
+- [ ] Verify TTS audio plays (will show placeholder for now)
+- [ ] Test creating a question through CMS
+- [ ] Test answering a question
+- [ ] Verify fallback to English when ID translation missing
 
 ---
 
-## Branch Management
-
-Current branch: `fix/with-ollama`
-
-Recommended action:
-1. Push current work to GitHub
-2. Merge `fix/with-ollama` → `main` once database migrations work
-3. Create feature branches for next tasks (e.g., `feat/student-pages`)
-
----
-
-## File Structure Reference
+## File Structure to Create
 
 ```
-src/
-├── app/
-│   ├── (admin)/          # CMS pages (done)
-│   ├── (student)/        # TODO: Student pages
-│   ├── api/              # API routes (done)
-│   ├── page.tsx           # Landing page (done)
-│   └── client-home.tsx    # Client wrapper
-├── components/
-│   ├── admin/            # CMS components (done)
-│   ├── language-selector.tsx # Language selection (done)
-│   ├── language-switcher.tsx # Language toggle (done)
-│   └── ui/               # shadcn/ui components (done)
-├── db/
-│   ├── schema.ts          # All 10 tables (done)
-│   ├── client.ts          # Drizzle DB client (done)
-│   └── seed.ts           # Languages seeder (done)
-├── lib/
-│   ├── ai/               # OpenRouter provider (done)
-│   ├── api/              # Language helper (done)
-│   ├── i18n/             # i18next config (done)
-│   └── templates/         # Question templates (done)
+src/app/(student)/
+├── layout.tsx              # Student layout with header
+├── page.tsx                 # Redirect to topics
+├── topics/
+│   └── page.tsx            # Topics list
+├── questions/
+│   ├── page.tsx           # Questions list by topic
+│   └── [id]/
+│       └── page.tsx       # Question play page
+
+src/app/api/questions/
+├── route.ts                 # List by topic
+├── [id]/
+│   └── route.ts           # Create/update/delete single question
 ```
 
 ---
@@ -131,27 +146,40 @@ src/
 ## Commands Reference
 
 ```bash
-# Development
-bun run dev                 # Start dev server (localhost:3000)
+# Database (Priority 1)
+bun run db:migrate          # Apply migrations
+bun run db:seed             # Seed EN/ID languages
+bun run db:studio           # Verify data
 
-# Database
-bun run db:generate         # Generate migration files
-bun run db:migrate         # Apply migrations to DB
-bun run db:push            # Push schema directly (dev only)
-bun run db:studio           # Open Drizzle Studio UI
-bun run db:seed            # Seed languages
+# Development (Priority 2-5)
+bun run dev                  # Start dev server (localhost:3000)
 
 # Build
-bun run build              # Production build
-bun run start              # Start production server
+bun run build
 ```
 
 ---
 
-## Notes for Tomorrow
+## Notes
 
-1. Database migrations are the first blocker — get them running
-2. Once DB works, build student-facing pages
-3. Connect CMS to real API endpoints
-4. Test full language flow end-to-end
-5. Consider deploying to Vercel for live testing
+1. **Database migrations** are the first blocker — you'll see an error if DATABASE_URL is wrong
+2. **Student pages** should come first before connecting CMS to DB (you need data to display)
+3. **Use the API** — don't mock data, the routes already exist
+4. **Keep language in URL** — always pass `?lang=` based on localStorage
+5. **TTS placeholder** — for now, audio will show "browser-tts" which will trigger browser speech
+
+---
+
+## Issue Status
+
+| # | Issue | Status | Action |
+|---|-------|--------|--------|
+| 1 | Database Schema | ⏳ Open | Close after `db:migrate` succeeds |
+| 2 | Frontend i18n | ✅ Ready | Can close (implementation done) |
+| 3 | API Layer | ✅ Ready | Can close (implementation done) |
+| 4 | AI Provider | ✅ Ready | Can close (implementation done) |
+| 5 | TTS System | ✅ Ready | Can close (implementation done) |
+| 6 | CMS | ✅ Ready | Can close (implementation done) |
+| 7 | Templates | ✅ Ready | Can close (implementation done) |
+
+**Recommendation:** Keep issues #2-#7 open until student pages are built and tested. This way we can verify the integration works end-to-end.
