@@ -1,5 +1,9 @@
+import { config } from "dotenv";
 import { db } from "./client";
 import { languages } from "./schema";
+
+// Load .env.local for development
+config({ path: ".env.local" });
 
 async function seed() {
   console.log("Seeding languages...");

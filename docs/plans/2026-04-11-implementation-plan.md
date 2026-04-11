@@ -6,7 +6,7 @@
 
 **Architecture:** Next.js 15 App Router full-stack, PostgreSQL + Drizzle ORM for data, OpenRouter for AI, i18next for frontend i18n, Tailwind + shadcn/ui for UI.
 
-**Tech Stack:** Next.js 15, TypeScript, Drizzle ORM, PostgreSQL, Tailwind CSS, shadcn/ui, i18next, OpenRouter API
+**Tech Stack:** Next.js 15, TypeScript, Drizzle ORM, PostgreSQL, Tailwind CSS, shadcn/ui, i18next, OpenRouter API, Bun
 
 ---
 
