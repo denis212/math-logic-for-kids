@@ -1,5 +1,5 @@
-import { db } from "../src/db/client";
-import { languages } from "../src/db/schema";
+import { db } from "./client";
+import { languages } from "./schema";
 
 async function seed() {
   console.log("Seeding languages...");

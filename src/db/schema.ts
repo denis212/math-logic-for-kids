@@ -38,7 +38,7 @@ export const userLanguagePreference = pgTable(
   "user_language_preference",
   {
     userId: uuid("user_id")
-      .references(() => users.id, { onDelete: "Cascade" })
+      .references(() => users.id, { onDelete: "cascade" })
       .notNull(),
     languageCode: varchar("language_code", { length: 10 })
       .references(() => languages.code)
@@ -68,7 +68,7 @@ export const topicTranslations = pgTable(
   {
     id: uuid("id").defaultRandom().primaryKey(),
     topicId: uuid("topic_id")
-      .references(() => topics.id, { onDelete: "Cascade" })
+      .references(() => topics.id, { onDelete: "cascade" })
       .notNull(),
     languageCode: varchar("language_code", { length: 10 })
       .references(() => languages.code)
@@ -88,7 +88,7 @@ export const topicTranslationsRelations = relations(topicTranslations, ({ one })
 export const questions = pgTable("questions", {
   id: uuid("id").defaultRandom().primaryKey(),
   topicId: uuid("topic_id")
-    .references(() => topics.id, { onDelete: "Cascade" })
+    .references(() => topics.id, { onDelete: "cascade" })
     .notNull(),
   difficulty: integer("difficulty").default(1),
   templateName: varchar("template_name", { length: 100 }),
@@ -107,7 +107,7 @@ export const questionTranslations = pgTable(
   {
     id: uuid("id").defaultRandom().primaryKey(),
     questionId: uuid("question_id")
-      .references(() => questions.id, { onDelete: "Cascade" })
+      .references(() => questions.id, { onDelete: "cascade" })
       .notNull(),
     languageCode: varchar("language_code", { length: 10 })
       .references(() => languages.code)
@@ -127,7 +127,7 @@ export const questionTranslationsRelations = relations(questionTranslations, ({ 
 export const steps = pgTable("steps", {
   id: uuid("id").defaultRandom().primaryKey(),
   questionId: uuid("question_id")
-    .references(() => questions.id, { onDelete: "Cascade" })
+    .references(() => questions.id, { onDelete: "cascade" })
     .notNull(),
   orderIndex: integer("order_index").notNull(),
 });
@@ -143,7 +143,7 @@ export const stepTranslations = pgTable(
   {
     id: uuid("id").defaultRandom().primaryKey(),
     stepId: uuid("step_id")
-      .references(() => steps.id, { onDelete: "Cascade" })
+      .references(() => steps.id, { onDelete: "cascade" })
       .notNull(),
     languageCode: varchar("language_code", { length: 10 })
       .references(() => languages.code)
@@ -164,10 +164,10 @@ export const stepTranslationsRelations = relations(stepTranslations, ({ one }) =
 export const attempts = pgTable("attempts", {
   id: uuid("id").defaultRandom().primaryKey(),
   userId: uuid("user_id")
-    .references(() => users.id, { onDelete: "Cascade" })
+    .references(() => users.id, { onDelete: "cascade" })
     .notNull(),
   questionId: uuid("question_id")
-    .references(() => questions.id, { onDelete: "Cascade" })
+    .references(() => questions.id, { onDelete: "cascade" })
     .notNull(),
   userAnswer: varchar("user_answer", { length: 255 }).notNull(),
   isCorrect: boolean("is_correct").notNull(),
