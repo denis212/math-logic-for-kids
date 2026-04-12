@@ -12,7 +12,7 @@ import Link from "next/link";
 interface Question {
   id: string;
   topicId: string;
-  difficulty: string | null;
+  difficulty: number | null;
   templateName: string | null;
   questionText: string | null;
   answer: string | null;
@@ -53,16 +53,29 @@ export default function QuestionsPage() {
     fetchQuestions();
   }, [topicId, i18n.language]);
 
-  const getDifficultyColor = (difficulty: string | null) => {
-    switch (difficulty?.toLowerCase()) {
-      case "easy":
+  const getDifficultyColor = (difficulty: number | null) => {
+    switch (difficulty) {
+      case 1:
         return "bg-green-100 text-green-800";
-      case "medium":
+      case 2:
         return "bg-yellow-100 text-yellow-800";
-      case "hard":
+      case 3:
         return "bg-red-100 text-red-800";
       default:
         return "bg-gray-100 text-gray-800";
+    }
+  };
+
+  const getDifficultyLabel = (difficulty: number | null) => {
+    switch (difficulty) {
+      case 1:
+        return t("easy");
+      case 2:
+        return t("medium");
+      case 3:
+        return t("hard");
+      default:
+        return "";
     }
   };
 
@@ -132,7 +145,7 @@ export default function QuestionsPage() {
                           question.difficulty
                         )}`}
                       >
-                        {question.difficulty}
+                        {getDifficultyLabel(question.difficulty)}
                       </span>
                     )}
                   </div>

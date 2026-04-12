@@ -206,7 +206,7 @@ async function seedSamples() {
       .values([
         {
           topicId: additionTopic.id,
-          difficulty: "easy",
+          difficulty: 1,
           templateName: "addition-basic",
         },
       ])

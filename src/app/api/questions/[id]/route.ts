@@ -6,49 +6,70 @@ import { getLang } from "@/lib/api/lang";
 
 export async function GET(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
-  const { id } = params;
+  const { id } = await params;
   const lang = getLang(request.nextUrl.searchParams);
 
-  // Get question with topic info
-  const [question] = await db
-    .select({
-      id: questions.id,
-      topicId: questions.topicId,
-      difficulty: questions.difficulty,
-      templateName: questions.templateName,
-      questionText: questionTranslations.questionText,
-      answer: questionTranslations.answer,
-      topicTitle: topicTranslations.title,
-      topicSlug: topics.slug,
-    })
-    .from(questions)
-    .leftJoin(
-      questionTranslations,
-      and(
-        eq(questionTranslations.questionId, questions.id),
-        eq(questionTranslations.languageCode, lang)
+  try {
+    // Get question with translation
+    const [questionWithTranslation] = await db
+      .select({
+        id: questions.id,
+        topicId: questions.topicId,
+        difficulty: questions.difficulty,
+        templateName: questions.templateName,
+        questionText: questionTranslations.questionText,
+        answer: questionTranslations.answer,
+      })
+      .from(questions)
+      .leftJoin(
+        questionTranslations,
+        and(
+          eq(questionTranslations.questionId, questions.id),
+          eq(questionTranslations.languageCode, lang)
+        )
       )
-    )
-    .leftJoin(topics, eq(questions.topicId, topics.id))
-    .leftJoin(
-      topicTranslations,
-      and(
-        eq(topicTranslations.topicId, topics.id),
-        eq(topicTranslations.languageCode, lang)
-      )
-    )
-    .where(eq(questions.id, id))
-    .limit(1);
+      .where(eq(questions.id, id))
+      .limit(1);
 
-  if (!question) {
-    return NextResponse.json({ error: "Question not found" }, { status: 404 });
+    if (!questionWithTranslation) {
+      return NextResponse.json({ error: "Question not found" }, { status: 404 });
+    }
+
+    // Get topic info separately
+    const [topic] = await db
+      .select({
+        slug: topics.slug,
+        title: topicTranslations.title,
+      })
+      .from(topics)
+      .leftJoin(
+        topicTranslations,
+        and(
+          eq(topicTranslations.topicId, topics.id),
+          eq(topicTranslations.languageCode, lang)
+        )
+      )
+      .where(eq(topics.id, questionWithTranslation.topicId))
+      .limit(1);
+
+    const result = {
+      ...questionWithTranslation,
+      topicTitle: topic?.title || null,
+      topicSlug: topic?.slug || null,
+    };
+
+    return NextResponse.json(result, {
+      headers: { "Cache-Control": `public, s-maxage=60, stale-while-revalidate=300` },
+    });
+  } catch (error) {
+    console.error("Error fetching question:", error);
+    return NextResponse.json(
+      { error: "Failed to fetch question", details: error instanceof Error ? error.message : String(error) },
+      { status: 500 }
+    );
   }
-
-  return NextResponse.json(question, {
-    headers: { "Cache-Control": `public, s-maxage=60, stale-while-revalidate=300` },
-  });
 }
 
 export async function POST(request: NextRequest) {
@@ -152,9 +173,9 @@ export async function POST(request: NextRequest) {
 
 export async function DELETE(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
-  const { id } = params;
+  const { id } = await params;
 
   try {
     await db.delete(questions).where(eq(questions.id, id));

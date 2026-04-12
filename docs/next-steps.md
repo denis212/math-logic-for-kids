@@ -1,129 +1,264 @@
-# Next Steps — Day 2
+# Next Steps — Current Status & Remaining Work
 
-## Summary of Day 1 (Morning Work)
+> Last Updated: 2026-04-12
 
-### ✅ Completed
+## ✅ Completed Work
 
-All 8 core tasks from the bilingual math learning app specification were implemented:
+### Core Implementation (Day 1 + Day 2)
 
-| # | Issue | Status | Key Commits |
-|---|-------|--------|--------------|
-| 1 | Database Schema | ✅ | 8e7b53b - Drizzle schema with 10 tables, translation model |
-| 2 | Frontend i18n | ✅ | f43c211 - i18next, language switcher, selector |
-| 3 | API Layer | ✅ | 7f82bd1 - Language-aware endpoints with fallback |
-| 4 | AI Provider | ✅ | 884d070 - OpenRouter with bilingual generation |
-| 5 | Template Engine | ✅ | 0712c8b - Language-aware question templates |
-| 6 | CMS Editor | ✅ | 290c0cb - Multilingual editor with auto-translate |
-| 7 | TTS System | ✅ | 8f9c348 - Bilingual narration with fallback |
+| Component | Status | Key Files |
+|-----------|--------|-----------|
+| Database Schema | ✅ | [`src/db/schema.ts`](../src/db/schema.ts) |
+| Frontend i18n | ✅ | [`src/lib/i18n/`](../src/lib/i18n/) |
+| API Layer | ✅ | [`src/app/api/`](../src/app/api/) |
+| AI Provider | ✅ | [`src/app/api/ai/generate/route.ts`](../src/app/api/ai/generate/route.ts) |
+| Template Engine | ✅ | [`src/lib/templates/`](../src/lib/templates/) |
+| CMS Editor | ✅ | [`src/app/_admin/`](../src/app/_admin/) |
+| TTS System | ✅ | Browser Web Speech API in question play page |
+| Student Pages | ✅ | Topics, Questions, Question Play |
 
-### 🔧 Fixes Applied
+### Student Experience Flow
+
+**Complete flow working:**
+1. Visit `http://localhost:3000` → Language selector (first visit)
+2. Select language → Redirect to `/topics`
+3. Topics list → Click topic → `/questions?topicId=xxx`
+4. Questions list → Click question → `/questions/[id]`
+5. Answer question → Feedback shown
+6. If wrong → Steps with TTS narration appear
+7. Click "Next" → Return to questions list
+
+### Database & Data
+
+| Task | Status | Command |
+|------|--------|---------|
+| Migrations | ✅ Applied | `bun run db:migrate` |
+| Languages | ✅ Seeded | `bun run db:seed` |
+| Sample Data | ✅ Seeded | `bun run src/db/seed-samples.ts` |
+| Data Verification | ✅ | `bun run src/db/verify-data.ts` |
+
+**Current Data:**
+- 2 topics (Multiplication, Addition) with EN/ID translations
+- 3 questions (2 multiplication, 1 addition) with EN/ID translations
+- 6 steps with 12 bilingual translations
+
+### GitHub Issues
+
+All 7 initial issues can be closed:
+- ✅ #1 Database Schema
+- ✅ #2 Frontend i18n
+- ✅ #3 API Layer
+- ✅ #4 AI Provider
+- ✅ #5 TTS System
+- ✅ #6 CMS
+- ✅ #7 Templates
+
+### Bug Fixes Applied
 
 1. **Hydration Error** — Disabled `useSuspense: false` in i18n config
-2. **Language Selector Logic** — Only show on first visit (localStorage check)
-3. **Database Connection** — Configured Neon Postgres (free, recommended)
-4. **Environment Loading** — Added dotenv loading for .env.local in drizzle config and seed
-5. **Admin Route Conflict** — Renamed `(admin)` → `_admin` to prevent parallel route conflicts
+2. **Route Conflict** — Renamed `(admin)` → `_admin`
+3. **i18n Provider Blocking** — Removed `isInitialized` check
+4. **Recursive Call** — Fixed `client-home.tsx` useEffect hooks
+5. **405 Method Not Allowed** — Added GET handler to `/api/questions` route
+6. **Seed Data Type** — Fixed difficulty from string to integer
+7. **Difficulty Display** — Updated questions page to handle integer difficulty
+8. **Next.js 15 Params** — Made params async in dynamic route handlers
 
 ---
 
-## Current Issue (⚠️ )
+## 📋 Remaining Work
 
-**Problem:** After selecting a language, blank screen appears instead of student experience.
+### Priority 1: Content Expansion
 
-**Root Cause:** Race condition in `client-home.tsx` between language selection check and redirect logic.
+**Status:** Ready to start
 
-**Symptoms:**
-- Language selector shows briefly (if `langSelected` is false on first render)
-- Then redirect happens, but page may briefly render "Welcome back!" screen
-- The conditional rendering causes a flicker between states
-- User sees nothing or blank content
+**Tasks:**
+- [ ] Add more topics (subtraction, division, fractions)
+- [ ] Add more questions per topic (aim for 10+ per difficulty level)
+- [ ] Add steps for questions that don't have them yet
+- [ ] Review and improve existing question quality
 
-**Status:** Currently investigating — redirect logic has been simplified but may need further testing.
+**Commands:**
+```bash
+# View current data
+bun run src/db/verify-data.ts
 
----
+# Open database editor
+bun run db:studio
 
-## Day 2 Implementation (Morning Work)
-
-### ✅ Completed Features
-
-**Student-Facing Pages:**
-- **Topics List Page** (`/topics`) - Displays bilingual topic cards in a grid
-- **Questions List Page** (`/questions`) - Shows questions for selected topic with difficulty badges
-- **Question Play Page** (`/questions/[id]`) - Interactive page with:
-  - Question display and answer input
-  - Correct/Incorrect feedback
-  - Step-by-step explanations when answer is wrong
-  - TTS audio narration (uses browser Web Speech API)
-
-**Navigation & Routing:**
-- After language selection, redirects to `/topics`
-- Language switcher always visible in `StudentHeader` component
-- Back buttons to navigate between pages
-- `client-home.tsx` updated to avoid race conditions
-
-**CMS Integration:**
-- **CRUD API** - `POST /api/questions` for creating questions
-- **CRUD API** - `PUT/DELETE /api/questions/[id]` for individual question operations
-- **Auto-Translate** - Connected to `/api/ai/generate` for bilingual content
-- Topic selector in CMS new question page
-
-**Database:**
-- Migrations applied successfully
-- Languages seeded (English & Bahasa Indonesia)
-- Database connected to Neon Postgres
-
----
-
-## File Structure Created/Modified
-
-```
-src/app/
-├── topics/page.tsx              # Topics list
-├── questions/page.tsx           # Questions list
-├── questions/[id]/page.tsx     # Question play page
-src/app/api/questions/
-├── route.ts                 # List by topic (GET)
-├── [id]/route.ts           # CRUD (POST/PUT/DELETE)
-src/components/
-├── student-header.tsx        # Student header with language switcher
-src/app/_admin/questions/new/page.tsx  # Updated CMS with auto-translate
-src/db/seed-samples.ts             # Sample data seed script
+# Create content via CMS UI
+# Visit http://localhost:3000/_admin/questions/new
 ```
 
+### Priority 2: User Authentication
+
+**Status:** Not started
+
+**Tasks:**
+- [ ] Design auth flow (Google OAuth, email/password, or simple name input)
+- [ ] Create users table integration
+- [ ] Implement login/register pages
+- [ ] Store user ID in localStorage after login
+- [ ] Update attempts API to use real user IDs
+- [ ] Add user profile page
+
+**Notes:** Currently using "anonymous" userId for attempts.
+
+### Priority 3: Progress Tracking
+
+**Status:** Not started
+
+**Tasks:**
+- [ ] Dashboard showing completed questions per topic
+- [ ] Progress bars for each topic
+- [ ] Streak/consistency tracking
+- [ ] Question history view
+- [ ] Performance analytics (correct rate per topic)
+
+### Priority 4: Gamification
+
+**Status:** Not started
+
+**Tasks:**
+- [ ] Points system (points for correct answers)
+- [ ] Badges/achievements
+- [ ] Level progression
+- [ ] Leaderboard (optional)
+- [ ] Celebration animations
+
+### Priority 5: Additional Question Types
+
+**Status:** Not started
+
+**Tasks:**
+- [ ] Multiple choice questions
+- [ ] Fill-in-the-blank
+- [ ] Drag-and-drop ordering
+- [ ] Visual/math input
+- [ ] Word problems with images
+
+### Priority 6: Testing
+
+**Status:** Not started
+
+**Tasks:**
+- [ ] Set up test framework (Vitest or Jest)
+- [ ] Unit tests for API routes
+- [ ] Component tests for pages
+- [ ] E2E tests with Playwright
+- [ ] Language switching tests
+
 ---
 
-## Known Issues (Non-Blocking)
+## 🛠️ Quick Reference
 
-1. **i18next Instance Warning** - Occasionally shows in console but doesn't affect functionality
-2. **Topics Page Cache Warning** - Browser caches old parsing, but page works correctly
-
----
-
-## Next Steps (To Fix Blank Screen Issue)
-
-**Immediate Action:**
-- Refresh browser page (`Cmd+R` or `F5`) to clear any cached state
-- Check browser console for JavaScript errors (Network tab)
-
-**If Issue Persists:**
-- Check `client-home.tsx` for proper conditional rendering
-- Verify localStorage is being read correctly
-- Consider adding loading state during redirect to prevent flicker
-- Test on a clean browser (incognito mode) to rule out extensions
-
----
-
-## Commands Reference
+### Development Commands
 
 ```bash
-# Development
-bun run dev                  # Start dev server (localhost:3000)
+# Start development server
+bun run dev
 
 # Database
-bun run db:migrate          # Apply migrations
-bun run db:seed              # Seed EN/ID languages
-bun run db:studio            # Verify data
+bun run db:studio              # Open Drizzle Studio
+bun run db:push                # Push schema changes
+bun run src/db/verify-data.ts  # Check current data
+bun run src/db/cleanup-samples.ts  # Clear sample data
+bun run src/db/seed-samples.ts  # Re-seed sample data
 
 # Build
 bun run build
+bun run start
 ```
+
+### File Structure
+
+```
+src/
+├── app/
+│   ├── client-home.tsx          # Landing + language selection
+│   ├── topics/page.tsx          # Topics list
+│   ├── questions/
+│   │   ├── page.tsx            # Questions list by topic
+│   │   └── [id]/page.tsx      # Question play page
+│   ├── api/
+│   │   ├── topics/            # Topic endpoints
+│   │   ├── questions/         # Question endpoints
+│   │   │   └── [id]/route.ts  # GET/POST/DELETE (async params!)
+│   │   ├── steps/             # Step endpoints
+│   │   ├── attempts/          # Attempt tracking
+│   │   ├── ai/                # AI generation
+│   │   └── tts/               # TTS generation
+│   └── _admin/                 # CMS pages
+├── components/
+│   ├── student-header.tsx      # Student header
+│   ├── language-switcher.tsx   # Language toggle
+│   └── language-selector.tsx   # First-visit selection
+├── db/
+│   ├── schema.ts               # Database schema
+│   ├── client.ts               # DB connection
+│   ├── seed.ts                 # Language seeding
+│   └── seed-samples.ts         # Sample data
+└── lib/
+    ├── i18n/                   # i18next config
+    ├── templates/              # Question templates
+    └── api/
+        └── lang.ts            # Language param helper
+```
+
+### Important API Notes
+
+**Next.js 15 Dynamic Routes:**
+```typescript
+// ✅ CORRECT - params is a Promise
+export async function GET(
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  const { id } = await params;  // Must await!
+  // ...
+}
+```
+
+**Difficulty Values:**
+- 1 = Easy (Mudah)
+- 2 = Medium (Sedang)
+- 3 = Hard (Sulit)
+
+**Language Codes:**
+- `en` = English
+- `id` = Bahasa Indonesia
+
+**Language Persistence:**
+- Stored in `localStorage` under key `math_kids_lang`
+- Default: `en`
+
+---
+
+## 📝 Known Issues (Non-Blocking)
+
+1. **i18next Instance Warning** - Occasionally shows in console but doesn't affect functionality
+2. **Web Speech API Voice** - May default to system voice if language-specific voice not available
+3. **Question Play Page** - Steps only show for questions that have them (currently 2 questions)
+
+---
+
+## 🎯 Next Immediate Action
+
+**Close GitHub Issues:**
+1. Go to [GitHub Issues](https://github.com/denis212/math-logic-for-kids/issues)
+2. Close all 7 completed issues with reference to the implementation
+3. Consider creating new issues for remaining work
+
+**Or start adding content:**
+1. Visit `http://localhost:3000/_admin/questions/new`
+2. Create a new question with steps
+3. Test it in the student experience
+
+---
+
+## 📚 Documentation Index
+
+- [Business Core Specification](business-core.md) - Full app specification
+- [Implementation Tracker](implementation-tracker.md) - Detailed progress tracking
+- [AI Setup Guide](ai-setup.md) - AI integration details
+- [Plans](plans/) - Design and implementation plans
