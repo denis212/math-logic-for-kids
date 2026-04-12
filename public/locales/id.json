@@ -35,5 +35,8 @@
   "no_topics": "Belum ada topik",
   "select_topic": "Pilih Topik",
   "back": "Kembali",
-  "welcome_back": "Selamat datang kembali!"
+  "welcome_back": "Selamat datang kembali!",
+  "easy": "Mudah",
+  "medium": "Sedang",
+  "hard": "Sulit"
 }
