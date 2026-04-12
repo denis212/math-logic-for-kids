@@ -1,199 +1,143 @@
 # Implementation Tracker — Math Logic for Kids
 
 > Bilingual math learning app for kids (~Grade 2) — English + Bahasa Indonesia
-> Full spec: [business-core.md](business-core.md)
+> Last Updated: 2026-04-12
 
 ---
 
-## What We Have Done
+## ✅ What's Complete
 
-- [x] Defined full bilingual (EN + ID) specification covering database, CMS, AI, audio, API, and UX
-- [x] Chose **Translation Table Model** over duplicate-row approach for scalability
-- [x] Specified AI bilingual generation pipeline with validation rules
-- [x] Designed per-language TTS with English fallback
-- [x] Planned language-based CDN caching and API patterns
-- [x] Broke down spec into 7 trackable GitHub issues
-- [x] **Implemented all 8 Day 1 tasks** — scaffold, schema, API, i18n, AI, templates, TTS, CMS
-- [x] **Implemented all Day 2 student experience pages** — topics, questions list, question play
-- [x] **Implemented CMS CRUD API** — create, update, delete questions
-- [x] **Connected CMS auto-translate** — AI generation for bilingual content
-- [x] **Fixed critical rendering issues** — hydration, route conflicts, i18n provider
+### Core Implementation (Day 1 + Day 2)
 
----
+| # | Issue | Status | Notes |
+|---|-------|--------|-------|
+| 1 | Database Schema | ✅ Complete | 10 tables with translation model |
+| 2 | Frontend i18n | ✅ Complete | i18next, language switcher, selector |
+| 3 | API Layer | ✅ Complete | Language-aware endpoints with caching |
+| 4 | AI Provider | ✅ Complete | OpenRouter with bilingual generation |
+| 5 | TTS System | ✅ Complete | Browser Web Speech API |
+| 6 | CMS Editor | ✅ Complete | Multilingual editor with auto-translate |
+| 7 | Template Engine | ✅ Complete | Language-aware question templates |
 
-## Implementation Roadmap
+### Student Experience
 
-### Phase 1: Foundation (Database + API) ✅ COMPLETE
-
-| # | Issue | Subtasks | Status |
-|---|-------|----------|--------|
-| 1 | [Database Schema — Multilingual Translation Tables](https://github.com/denis212/math-logic-for-kids/issues/1) | DB-1: Base tables · DB-2: Translation tables · DB-3: User language preference | ✅ Complete |
-| 3 | [API Layer — Language-Aware Endpoints & Caching](https://github.com/denis212/math-logic-for-kids/issues/3) | API-1: `?lang=` param · API-2: Preference CRUD · API-3: Language-based cache | ✅ Complete |
-
-### Phase 2: Core Experience (Frontend + Templates) ✅ COMPLETE
-
-| # | Issue | Subtasks | Status |
-|---|-------|----------|--------|
-| 2 | [Frontend i18n — Language System & UI Switcher](https://github.com/denis212/math-logic-for-kids/issues/2) | i18n-1: i18next setup · i18n-2: Language toggle · i18n-3: First-visit selection | ✅ Complete |
-| 7 | [Template Engine — Language-Aware Question Generation](https://github.com/denis212/math-logic-for-kids/issues/7) | TMPL-1: Template functions · TMPL-2: Topic registry · TMPL-3: AI fallback | ✅ Complete |
-
-### Phase 3: Content Pipeline (AI + Audio) ✅ COMPLETE
-
-| # | Issue | Subtasks | Status |
-|---|-------|----------|--------|
-| 4 | [AI Content Generation — Bilingual Prompt & Validation](https://github.com/denis212/math-logic-for-kids/issues/4) | AI-1: Prompt templates · AI-2: Generation modes · AI-3: Validation | ✅ Complete |
-| 5 | [Bilingual Audio/TTS — Per-Language Narration System](https://github.com/denis212/math-logic-for-kids/issues/5) | TTS-1: TTS integration · TTS-2: Audio storage · TTS-3: Fallback logic | ✅ Complete |
-
-### Phase 4: Admin Tools (CMS) ✅ COMPLETE
-
-| # | Issue | Subtasks | Status |
-|---|-------|----------|--------|
-| 6 | [CMS — Multilingual Content Editor & Auto-Translate](https://github.com/denis212/math-logic-for-kids/issues/6) | CMS-1: Tabbed inputs · CMS-2: Step editor · CMS-3: Auto-translate | ✅ Complete |
-
-### Phase 5: Student Experience ✅ COMPLETE
-
-| Feature | Status | Notes |
-|---------|--------|-------|
-| Topics List Page | ✅ Complete | `/topics` - Displays bilingual topic cards |
-| Questions List Page | ✅ Complete | `/questions` - Shows questions for topic |
-| Question Play Page | ✅ Complete | `/questions/[id]` - Interactive with steps and TTS |
+| Feature | Status | File |
+|---------|--------|------|
+| Language Selector | ✅ Complete | `src/app/client-home.tsx` |
+| Topics List | ✅ Complete | `src/app/topics/page.tsx` |
+| Questions List | ✅ Complete | `src/app/questions/page.tsx` |
+| Question Play Page | ✅ Complete | `src/app/questions/[id]/page.tsx` |
+| Answer Input & Feedback | ✅ Complete | With correct/incorrect states |
+| Step-by-Step Explanations | ✅ Complete | Shown on wrong answers |
+| TTS Narration | ✅ Complete | Play/stop audio for steps |
 | Navigation Flow | ✅ Complete | Language → Topics → Questions → Play |
-| Student Header | ✅ Complete | Language switcher always visible |
-| CMS CRUD API | ✅ Complete | POST/PUT/DELETE `/api/questions` |
-| CMS Auto-Translate | ✅ Complete | Connected to `/api/ai/generate` |
+| Student Header | ✅ Complete | With language switcher |
 
----
+### API Endpoints
 
-## Completed Tasks (Day 1 + Day 2)
-
-### Infrastructure
-- [x] Next.js 15 project with TypeScript and Tailwind
-- [x] Drizzle ORM with PostgreSQL (Neon)
-- [x] i18next for internationalization
-- [x] shadcn/ui component library
+| Endpoint | Method | Status | Notes |
+|----------|--------|--------|-------|
+| `/api/topics` | GET | ✅ | List topics with translations |
+| `/api/questions` | GET | ✅ | List questions by topic |
+| `/api/questions` | POST | ✅ | Create new question |
+| `/api/questions/[id]` | GET | ✅ | Get single question |
+| `/api/questions/[id]` | POST | ✅ | Create question at specific ID |
+| `/api/questions/[id]` | DELETE | ✅ | Delete question |
+| `/api/steps` | GET | ✅ | Get steps for question |
+| `/api/attempts` | POST | ✅ | Record user attempts |
+| `/api/ai/generate` | POST | ✅ | AI bilingual generation |
+| `/api/tts/generate` | POST | ✅ | TTS placeholder |
 
 ### Database
-- [x] 10 tables with translation support
-- [x] Migration scripts
-- [x] Seed script for languages
-- [x] Database connected to Neon Postgres
 
-### Backend API
-- [x] `GET /api/topics?lang=` - List topics with translations
-- [x] `GET /api/questions?topicId=&lang=` - List questions for topic
-- [x] `GET /api/steps?questionId=&lang=` - Get step-by-step explanations
-- [x] `POST /api/attempts` - Track user answers
-- [x] `POST /api/questions` - Create new question
-- [x] `POST /api/questions/[id]` - Get single question
-- [x] `PUT /api/questions/[id]` - Update question
-- [x] `DELETE /api/questions/[id]` - Delete question
-- [x] `POST /api/ai/generate` - AI bilingual generation
-- [x] `POST /api/tts/generate` - TTS placeholder
-
-### Frontend - Student Experience
-- [x] Language selector (first visit)
-- [x] Language switcher (always visible)
-- [x] Topics list page with cards
-- [x] Questions list page with difficulty badges
-- [x] Question play page with answer input
-- [x] Correct/Incorrect feedback
-- [x] Step-by-step explanations
-- [x] TTS audio narration (browser Web Speech API)
-- [x] Navigation between pages
-- [x] Responsive design
-
-### Frontend - CMS
-- [x] Admin layout with sidebar
-- [x] Questions listing page
-- [x] New question form
-- [x] Bilingual input component (EN/ID tabs)
-- [x] Step editor with add/remove/reorder
-- [x] Auto-translate button
-- [x] Topic selector
-- [x] Save functionality
+| Item | Status | Notes |
+|------|--------|-------|
+| Schema | ✅ Complete | 10 tables with relations |
+| Migrations | ✅ Applied | All tables created |
+| Languages | ✅ Seeded | EN and ID |
+| Sample Data | ✅ Seeded | 2 topics, 3 questions, 6 steps |
 
 ### Bug Fixes
-- [x] Hydration error - Disabled `useSuspense: false` in i18n config
-- [x] Route conflict - Renamed `(admin)` → `_admin`
-- [x] i18n provider blocking rendering - Removed `isInitialized` check
-- [x] client-home.tsx rendering - Fixed `setMounted()` in `useEffect`
-- [x] Class name issue - `bg-gradient-to-b` → `bg-linear-to-b`
-- [x] 405 Method Not Allowed - Added GET handler to `/api/questions` route
-- [x] Seed data type mismatch - Fixed difficulty from string to integer
-- [x] Recursive call in client-home.tsx - Separated useEffect hooks
+
+| Issue | Fix | Date |
+|-------|-----|------|
+| Hydration Error | Disabled `useSuspense: false` | Day 1 |
+| Route Conflict | Renamed `(admin)` → `_admin` | Day 1 |
+| i18n Provider Blocking | Removed `isInitialized` check | Day 2 |
+| Recursive Call | Separated useEffect hooks | Day 2 |
+| 405 Method Not Allowed | Added GET handler to `/api/questions` | Day 2 |
+| Difficulty Type Mismatch | Changed from string to integer | Day 2 |
+| Difficulty Display Error | Updated to handle integers | Day 2 |
+| 500 Error on Question | Made params async (Next.js 15) | Day 2 |
 
 ---
 
-## Remaining Tasks (Not Yet Started)
+## 🚧 In Progress / Not Started
 
-### Data & Content
-- [x] Fix seed data type mismatch (difficulty: integer not string)
-- [ ] Run seed scripts to populate database with sample data
-- [ ] Add more bilingual topics, questions, and steps
-- [ ] Test with real content
+### Content
 
-### Student Experience Enhancements
-- [x] "Next Question" navigation after answering (implemented in play page)
-- [ ] Track question index and progress
-- [ ] Score/points system
-- [ ] Completion tracking per topic
+| Task | Status | Priority |
+|------|--------|----------|
+| Add more topics | Not started | High |
+| Add more questions | Not started | High |
+| Add steps to existing questions | Not started | Medium |
 
 ### User Features
-- [ ] User authentication (login/registration)
-- [ ] User profile page
-- [ ] Attempt history
-- [ ] Progress tracking dashboard
 
-### Admin Features
-- [ ] Admin dashboard with analytics
-- [ ] Student performance tracking
-- [ ] Bulk content management
-- [ ] Content review workflow
+| Task | Status | Priority |
+|------|--------|----------|
+| User Authentication | Not started | High |
+| User Profile | Not started | Medium |
+| Progress Tracking | Not started | Medium |
+| Attempt History | Not started | Low |
+
+### Gamification
+
+| Task | Status | Priority |
+|------|--------|----------|
+| Points System | Not started | Low |
+| Badges/Achievements | Not started | Low |
+| Leaderboard | Not started | Low |
 
 ### Testing
-- [ ] End-to-end testing
-- [ ] Component testing
-- [ ] API testing
-- [ ] Language switching tests
 
-### Performance
-- [ ] Loading states for API calls
-- [ ] Error boundaries
-- [ ] Image optimization
-- [ ] Bundle size optimization
+| Task | Status | Priority |
+|------|--------|----------|
+| Unit Tests | Not started | Medium |
+| Component Tests | Not started | Medium |
+| E2E Tests | Not started | Low |
 
 ---
 
-## Dependency Graph
+## 📊 Statistics
 
-```
-#1 Database Schema
-  └── #3 API Layer (depends on #1)
-  └── #2 Frontend i18n (depends on #3 for preference API)
-       └── #5 Audio/TTS (depends on #2 for language context)
+### Code
 
-#7 Template Engine (independent, parallel with #2)
-  └── #4 AI Content Generation (can use #7 templates as fallback)
-       └── #6 CMS (depends on #4 for auto-translate)
+| Metric | Value |
+|--------|-------|
+| API Routes | 10 |
+| Pages (Student) | 3 |
+| Pages (Admin) | 2 |
+| Database Tables | 10 |
+| Translations | 16 (topics) + 6 (questions) + 12 (steps) = 34 |
 
-Student Experience
-  └── Depends on: #1, #2, #3
-```
+### Database
+
+| Entity | Count |
+|--------|-------|
+| Topics | 2 |
+| Topic Translations | 4 |
+| Questions | 3 |
+| Question Translations | 6 |
+| Steps | 6 |
+| Step Translations | 12 |
+| **Total Records** | **33** |
 
 ---
 
-## GitHub Issues Status
+## 🔗 Quick Links
 
-**All 7 issues can be closed:**
-
-| Issue | Status | GitHub Link |
-|-------|--------|------------|
-| #1 Database Schema | ✅ Complete | https://github.com/denis212/math-logic-for-kids/issues/1 |
-| #2 Frontend i18n | ✅ Complete | https://github.com/denis212/math-logic-for-kids/issues/2 |
-| #3 API Layer | ✅ Complete | https://github.com/denis212/math-logic-for-kids/issues/3 |
-| #4 AI Provider | ✅ Complete | https://github.com/denis212/math-logic-for-kids/issues/4 |
-| #5 TTS System | ✅ Complete | https://github.com/denis212/math-logic-for-kids/issues/5 |
-| #6 CMS | ✅ Complete | https://github.com/denis212/math-logic-for-kids/issues/6 |
-| #7 Templates | ✅ Complete | https://github.com/denis212/math-logic-forkds/issues/7 |
-
-**All core implementation is complete!** 🎉
+- **Next Steps:** [next-steps.md](next-steps.md)
+- **Business Spec:** [business-core.md](business-core.md)
+- **AI Setup:** [ai-setup.md](ai-setup.md)
+- **GitHub Issues:** https://github.com/denis212/math-logic-for-kids/issues
