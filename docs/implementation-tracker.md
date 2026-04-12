@@ -118,18 +118,22 @@
 - [x] i18n provider blocking rendering - Removed `isInitialized` check
 - [x] client-home.tsx rendering - Fixed `setMounted()` in `useEffect`
 - [x] Class name issue - `bg-gradient-to-b` → `bg-linear-to-b`
+- [x] 405 Method Not Allowed - Added GET handler to `/api/questions` route
+- [x] Seed data type mismatch - Fixed difficulty from string to integer
+- [x] Recursive call in client-home.tsx - Separated useEffect hooks
 
 ---
 
 ## Remaining Tasks (Not Yet Started)
 
 ### Data & Content
-- [ ] Clean and re-seed sample data (current seed failed)
-- [ ] Add proper bilingual topics, questions, and steps
+- [x] Fix seed data type mismatch (difficulty: integer not string)
+- [ ] Run seed scripts to populate database with sample data
+- [ ] Add more bilingual topics, questions, and steps
 - [ ] Test with real content
 
 ### Student Experience Enhancements
-- [ ] "Next Question" navigation after answering
+- [x] "Next Question" navigation after answering (implemented in play page)
 - [ ] Track question index and progress
 - [ ] Score/points system
 - [ ] Completion tracking per topic
