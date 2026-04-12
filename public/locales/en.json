@@ -33,5 +33,7 @@
   "narration": "Narration",
   "add_step": "Add Step",
   "no_topics": "No topics available yet",
+  "select_topic": "Select a Topic",
+  "back": "Back",
   "welcome_back": "Welcome back!"
 }
