@@ -1,19 +1,23 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { ArrowLeft, Save, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { BilingualInput } from "@/components/admin/bilingual-input";
 import { StepEditor, Step } from "@/components/admin/step-editor";
-import { AutoTranslateButton } from "@/components/admin/auto-translate-button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useRouter } from "next/navigation";
+import type { BilingualQuestion } from "@/lib/ai/types";
 
 export default function NewQuestionPage() {
   const router = useRouter();
 
+  const [topics, setTopics] = useState<
+    Array<{ id: string; title: string | null }>
+  >([]);
+  const [selectedTopicId, setSelectedTopicId] = useState<string>("");
   const [questionText, setQuestionText] = useState({ en: "", id: "" });
   const [answer, setAnswer] = useState("");
   const [steps, setSteps] = useState<Step[]>([
@@ -22,10 +26,101 @@ export default function NewQuestionPage() {
       narration: { en: "", id: "" },
     },
   ]);
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+
+  useEffect(() => {
+    const fetchTopics = async () => {
+      try {
+        const lang = localStorage.getItem("math_kids_lang") || "en";
+        const res = await fetch(`/api/topics?lang=${lang}`);
+        const data = await res.json();
+        setTopics(data);
+      } catch (err) {
+        console.error("Failed to fetch topics:", err);
+      }
+    };
+
+    fetchTopics();
+  }, []);
 
   const handleAutoTranslate = async () => {
-    // TODO: Call AI translation API
-    alert("Auto-translate feature will translate English to natural Bahasa Indonesia");
+    if (!selectedTopicId) {
+      alert("Please select a topic first");
+      return;
+    }
+
+    setIsGenerating(true);
+    try {
+      const res = await fetch("/api/ai/generate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          topic:
+            topics.find((t) => t.id === selectedTopicId)?.title || "mathematics",
+        }),
+      });
+
+      if (!res.ok) {
+        throw new Error("Failed to generate translation");
+      }
+
+      const data: BilingualQuestion = await res.json();
+
+      // Populate form with AI-generated content
+      setQuestionText({ en: data.question.en, id: data.question.id });
+      setAnswer(data.answer);
+      setSteps(
+        data.steps.map((step) => ({
+          explanation: { en: step.explanation.en, id: step.explanation.id },
+          narration: { en: step.narration.en, id: step.narration.id },
+        }))
+      );
+    } catch (err) {
+      alert(
+        `Failed to generate: ${err instanceof Error ? err.message : "Unknown error"}`
+      );
+    } finally {
+      setIsGenerating(false);
+    }
+  };
+
+  const handleSave = async () => {
+    if (!selectedTopicId || !questionText.en || !answer) {
+      alert("Please fill in required fields (topic, question text, answer)");
+      return;
+    }
+
+    setIsSaving(true);
+    try {
+      const res = await fetch("/api/questions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          topicId: selectedTopicId,
+          questionText: { en: questionText.en, id: questionText.id },
+          answer,
+          steps: steps.map((step, index) => ({
+            orderIndex: index,
+            explanation: step.explanation,
+            narration: step.narration,
+          })),
+        }),
+      });
+
+      if (!res.ok) {
+        throw new Error("Failed to save question");
+      }
+
+      alert("Question saved successfully!");
+      router.push("/admin/questions");
+    } catch (err) {
+      alert(
+        `Failed to save: ${err instanceof Error ? err.message : "Unknown error"}`
+      );
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   const addStep = () => {
@@ -75,14 +170,36 @@ export default function NewQuestionPage() {
           <CardTitle>Create New Question</CardTitle>
         </CardHeader>
         <CardContent className="space-y-6">
+          {/* Topic Selection */}
+          <div className="space-y-2">
+            <Label htmlFor="topic">Topic *</Label>
+            <select
+              id="topic"
+              value={selectedTopicId}
+              onChange={(e) => setSelectedTopicId(e.target.value)}
+              className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+            >
+              <option value="">Select a topic...</option>
+              {topics.map((topic) => (
+                <option key={topic.id} value={topic.id}>
+                  {topic.title || "Untitled Topic"}
+                </option>
+              ))}
+            </select>
+          </div>
+
           {/* Question Section */}
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <Label>Question Text</Label>
-              <AutoTranslateButton
-                onTranslate={handleAutoTranslate}
-                className="ml-4"
-              />
+              <Button
+                onClick={handleAutoTranslate}
+                variant="outline"
+                size="sm"
+                disabled={isGenerating || !selectedTopicId}
+              >
+                {isGenerating ? "Generating..." : "✨ Generate Bilingual Question"}
+              </Button>
             </div>
             <BilingualInput
               id="question-text"
@@ -99,12 +216,12 @@ export default function NewQuestionPage() {
 
           {/* Answer Section */}
           <div className="space-y-2">
-            <Label htmlFor="answer">Answer (same for both languages)</Label>
+            <Label htmlFor="answer">Answer (same for both languages) *</Label>
             <Input
               id="answer"
               value={answer}
               onChange={(e) => setAnswer(e.target.value)}
-              placeholder="Enter the numeric answer..."
+              placeholder="Enter numeric answer..."
             />
           </div>
 
@@ -139,12 +256,12 @@ export default function NewQuestionPage() {
 
           {/* Action Buttons */}
           <div className="flex gap-2 pt-4">
-            <Button variant="outline" onClick={() => router.back()}>
+            <Button variant="outline" onClick={() => router.back()} disabled={isSaving}>
               Cancel
             </Button>
-            <Button onClick={() => alert("Save functionality to be implemented")}>
+            <Button onClick={handleSave} disabled={isSaving}>
               <Save className="mr-2 h-4 w-4" />
-              Save Question
+              {isSaving ? "Saving..." : "Save Question"}
             </Button>
           </div>
         </CardContent>

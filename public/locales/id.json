@@ -33,5 +33,7 @@
   "narration": "Narasi",
   "add_step": "Tambah Langkah",
   "no_topics": "Belum ada topik",
+  "select_topic": "Pilih Topik",
+  "back": "Kembali",
   "welcome_back": "Selamat datang kembali!"
 }
