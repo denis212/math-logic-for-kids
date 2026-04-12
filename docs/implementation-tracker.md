@@ -17,7 +17,7 @@
 | 4 | AI Provider | ✅ Complete | OpenRouter with bilingual generation |
 | 5 | TTS System | ✅ Complete | Browser Web Speech API |
 | 6 | CMS Editor | ✅ Complete | Multilingual editor with auto-translate |
-| 7 | Template Engine | ✅ Complete | Language-aware question templates |
+| 7 | Template Engine | ✅ Complete | Language-aware question templates (5 ops) |
 
 ### Student Experience
 
@@ -32,6 +32,16 @@
 | TTS Narration | ✅ Complete | Play/stop audio for steps |
 | Navigation Flow | ✅ Complete | Language → Topics → Questions → Play |
 | Student Header | ✅ Complete | With language switcher |
+
+### Templates
+
+| Template | Status | File |
+|----------|--------|------|
+| Multiplication | ✅ Complete | `src/lib/templates/multiplication.ts` |
+| Addition | ✅ Complete | `src/lib/templates/addition.ts` |
+| Subtraction | ✅ Complete | `src/lib/templates/subtraction.ts` |
+| Division | ✅ Complete | `src/lib/templates/division.ts` |
+| Fractions | ✅ Complete | `src/lib/templates/fractions.ts` |
 
 ### API Endpoints
 
@@ -55,7 +65,7 @@
 | Schema | ✅ Complete | 10 tables with relations |
 | Migrations | ✅ Applied | All tables created |
 | Languages | ✅ Seeded | EN and ID |
-| Sample Data | ✅ Seeded | 2 topics, 3 questions, 6 steps |
+| Sample Data | ✅ Seeded | 5 topics, 50 questions, 150 steps |
 
 ### Bug Fixes
 
@@ -78,9 +88,10 @@
 
 | Task | Status | Priority |
 |------|--------|----------|
-| Add more topics | Not started | High |
-| Add more questions | Not started | High |
-| Add steps to existing questions | Not started | Medium |
+| Add more topics | ✅ Complete | High |
+| Add more questions | ✅ Complete | High |
+| Add steps to existing questions | ✅ Complete | Medium |
+| Create new templates | ✅ Complete | High |
 
 ### User Features
 
@@ -119,19 +130,19 @@
 | Pages (Student) | 3 |
 | Pages (Admin) | 2 |
 | Database Tables | 10 |
-| Translations | 16 (topics) + 6 (questions) + 12 (steps) = 34 |
+| Translations | 10 (topics) + 100 (questions) + 300 (steps) = 410 |
 
 ### Database
 
 | Entity | Count |
 |--------|-------|
-| Topics | 2 |
-| Topic Translations | 4 |
-| Questions | 3 |
-| Question Translations | 6 |
-| Steps | 6 |
-| Step Translations | 12 |
-| **Total Records** | **33** |
+| Topics | 5 |
+| Topic Translations | 10 |
+| Questions | 50 |
+| Question Translations | 100 |
+| Steps | 150 |
+| Step Translations | 300 |
+| **Total Records** | **615** |
 
 ---
 

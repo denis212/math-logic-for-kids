@@ -2,12 +2,18 @@ import { generateBilingualQuestion } from "@/lib/ai/generate";
 import type { LanguageCode, TemplateParams, TemplateFunction } from "./types";
 import { multiplicationTemplate } from "./multiplication";
 import { additionTemplate } from "./addition";
+import { subtractionTemplate } from "./subtraction";
+import { divisionTemplate } from "./division";
+import { fractionsTemplate } from "./fractions";
 
 // Template registry: maps topic slugs to template functions
 const templates: Record<string, TemplateFunction> = {
   "multiplication-repeated-addition": multiplicationTemplate,
   "multiplication": multiplicationTemplate,
   "addition": additionTemplate,
+  "subtraction": subtractionTemplate,
+  "division": divisionTemplate,
+  "fractions": fractionsTemplate,
 };
 
 /**

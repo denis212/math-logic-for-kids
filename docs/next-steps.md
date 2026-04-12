@@ -1,6 +1,6 @@
 # Next Steps — Current Status & Remaining Work
 
-> Last Updated: 2026-04-12
+> Last Updated: 2026-04-12 - Content Expansion Complete
 
 ## ✅ Completed Work
 
@@ -16,6 +16,16 @@
 | CMS Editor | ✅ | [`src/app/_admin/`](../src/app/_admin/) |
 | TTS System | ✅ | Browser Web Speech API in question play page |
 | Student Pages | ✅ | Topics, Questions, Question Play |
+
+### Content Expansion (Day 3)
+
+| Component | Status | Key Files |
+|-----------|--------|-----------|
+| Templates for 5 Topics | ✅ | [`src/lib/templates/`](../src/lib/templates/) (5 templates) |
+| Expanded Seed Data | ✅ | [`src/db/seed-samples.ts`](../src/db/seed-samples.ts) |
+| 5 Topics with Translations | ✅ | Multiplication, Addition, Subtraction, Division, Fractions |
+| 50 Questions with Translations | ✅ | 10 questions per topic (bilingual EN/ID) |
+| 150 Steps with Translations | ✅ | 3 steps per question (bilingual EN/ID) |
 
 ### Student Experience Flow
 
@@ -38,9 +48,10 @@
 | Data Verification | ✅ | `bun run src/db/verify-data.ts` |
 
 **Current Data:**
-- 2 topics (Multiplication, Addition) with EN/ID translations
-- 3 questions (2 multiplication, 1 addition) with EN/ID translations
-- 6 steps with 12 bilingual translations
+- 5 topics (Multiplication, Addition, Subtraction, Division, Fractions) with EN/ID translations
+- 50 questions (10 per topic) with EN/ID translations
+- 150 steps with 300 bilingual translations
+- **615 total database records** (up from 33)
 
 ### GitHub Issues
 
@@ -68,27 +79,17 @@ All 7 initial issues can be closed:
 
 ## 📋 Remaining Work
 
-### Priority 1: Content Expansion
+### Priority 1: Content Expansion ✅ COMPLETE
 
-**Status:** Ready to start
+**Status:** Completed on 2026-04-12
 
-**Tasks:**
-- [ ] Add more topics (subtraction, division, fractions)
-- [ ] Add more questions per topic (aim for 10+ per difficulty level)
-- [ ] Add steps for questions that don't have them yet
-- [ ] Review and improve existing question quality
+**Completed Tasks:**
+- ✅ Added 3 new topics (subtraction, division, fractions)
+- ✅ Added 47 new questions (total 50, 10 per topic)
+- ✅ All questions have steps with bilingual explanations
+- ✅ Created templates for all 5 math operations
 
-**Commands:**
-```bash
-# View current data
-bun run src/db/verify-data.ts
-
-# Open database editor
-bun run db:studio
-
-# Create content via CMS UI
-# Visit http://localhost:3000/_admin/questions/new
-```
+---
 
 ### Priority 2: User Authentication
 
@@ -244,15 +245,18 @@ export async function GET(
 
 ## 🎯 Next Immediate Action
 
-**Close GitHub Issues:**
-1. Go to [GitHub Issues](https://github.com/denis212/math-logic-for-kids/issues)
-2. Close all 7 completed issues with reference to the implementation
-3. Consider creating new issues for remaining work
+**Start next priority (User Authentication):**
+1. Design auth flow (Google OAuth, email/password, or simple name input)
+2. Create users table integration
+3. Implement login/register pages
+4. Store user ID in localStorage after login
+5. Update attempts API to use real user IDs
+6. Add user profile page
 
-**Or start adding content:**
+**Or add more content via CMS:**
 1. Visit `http://localhost:3000/_admin/questions/new`
-2. Create a new question with steps
-3. Test it in the student experience
+2. Create additional questions for existing topics
+3. Test them in the student experience
 
 ---
 
