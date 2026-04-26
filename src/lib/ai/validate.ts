@@ -54,22 +54,6 @@ export function validateBilingualQuestion(data: unknown): BilingualQuestion {
             field: `steps[${index}].explanation.id`,
             message: "Indonesian explanation is required",
           });
-        } else {
-          // Check sentence length for kids
-          const enWords = explanation.en.trim().split(/\s+/).length;
-          const idWords = explanation.id.trim().split(/\s+/).length;
-          if (enWords > 15) {
-            errors.push({
-              field: `steps[${index}].explanation.en`,
-              message: `English explanation too long (${enWords} words, max 15)`,
-            });
-          }
-          if (idWords > 15) {
-            errors.push({
-              field: `steps[${index}].explanation.id`,
-              message: `Indonesian explanation too long (${idWords} words, max 15)`,
-            });
-          }
         }
       }
 
@@ -91,22 +75,6 @@ export function validateBilingualQuestion(data: unknown): BilingualQuestion {
             field: `steps[${index}].narration.id`,
             message: "Indonesian narration is required",
           });
-        } else {
-          // Check sentence length for kids
-          const enWords = narration.en.trim().split(/\s+/).length;
-          const idWords = narration.id.trim().split(/\s+/).length;
-          if (enWords > 15) {
-            errors.push({
-              field: `steps[${index}].narration.en`,
-              message: `English narration too long (${enWords} words, max 15)`,
-            });
-          }
-          if (idWords > 15) {
-            errors.push({
-              field: `steps[${index}].narration.id`,
-              message: `Indonesian narration too long (${idWords} words, max 15)`,
-            });
-          }
         }
       }
     });

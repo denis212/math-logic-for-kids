@@ -92,7 +92,9 @@ Rules:
 - Both languages required
 - Answer must be identical in both versions (numbers are same)
 - Bahasa must be natural (not literal translation)
-- Keep sentences short (< 15 words for kids)
+- Keep sentences VERY SHORT for kids (under 12 words per sentence)
+- Narrations must be under 12 words
+- Explanations can be slightly longer but still simple
 - Use vocabulary suitable for 8-year-old children
 - Ensure mathematical correctness`,
     },
