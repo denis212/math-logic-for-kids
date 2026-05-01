@@ -71,9 +71,11 @@ export default function TopicsPage() {
                   )}
                 </div>
                 <div className="flex gap-2">
-                  <Button variant="outline" size="sm">
-                    Questions
-                  </Button>
+                  <Link href={`/admin/questions?topicId=${topic.id}`}>
+                    <Button variant="outline" size="sm">
+                      Questions
+                    </Button>
+                  </Link>
                 </div>
               </div>
             ))}
